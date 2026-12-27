@@ -1,0 +1,29 @@
+id	claim	kind	source	match	how
+supply	3.3 V	external	https://docs.arduino.cc/resources/datasheets/ABX00162-ABX00173-datasheet.pdf	-	datasheet p. 21 and 30, 23 Dec 2026
+five	5 V	external	https://docs.arduino.cc/resources/datasheets/ABX00162-ABX00173-datasheet.pdf	-	datasheet p. 21: not 5 V-tolerant as analog inputs
+absmax	3.6 V	external	https://docs.arduino.cc/resources/datasheets/ABX00162-ABX00173-datasheet.pdf	-	datasheet p. 30: VDD + 0.3 V, approximately 3.6 V
+skew	7.4 µs	derived	-	-	8 conversions x 37 ADC clocks / 40 MHz
+loop	130 ms	derived	-	-	three quarters of 24,000 samples at 135,135 a second = 133 ms
+long	10 min	derived	-	-	first to last line of dac-10min.log: 598.366 s
+t31	31 s	measured	results/a2a3.log	31.0 s	same length: default, six, raw, fast1, stall
+t11	11 s	measured	results/low.log	11.0 s	-
+fill540	22 ms	derived	-	-	24,000 samples / 1.081 million a second
+fill1800	13 ms	derived	-	-	24,000 samples / 1.818 million a second
+board	4 GB	config	README.md	UNO Q (4 GB)	the board's RAM variant
+samples	80,810,716 samples	derived	-	-	dac-10min.log: 82,567,768 - 1,757,052
+linux	598.366 s	derived	-	-	dac-10min.log time stamps: 1798356081.329 - 1798355482.963
+rate	67,526 Hz	derived	-	-	80,810,716 / 2 / 598.366
+own	67,568 Hz	measured	results/dac-10min.log	67567.8 Hz	-
+slow	0.06%	derived	-	-	598.0 s by the sketch's clock against 598.366 s by Linux
+pause	500 ms	derived	-	-	the pause added for stall.log
+every	5 s	derived	-	-	the interval of that pause
+stall	67,924 dropped samples	measured	results/stall.log	67924 dropped	-
+steprate	450 times	derived	-	-	moving.log: 27,656 steps / 61 s = 453
+steps	27,656 steps	measured	results/moving.log	27656 written, 27656 seen, 0 wrong	-
+t61	61 s	measured	results/moving.log	61.0 s	-
+raw	270 kB	derived	-	-	2 pins x 67,568 x 2 bytes
+link	11.5 kB	derived	-	-	115,200 baud / 10 bits a byte
+charge	0.5 µs	derived	-	-	20 ADC clocks at 40 MHz
+charge0	0.125 µs	derived	-	-	5 ADC clocks at 40 MHz
+t76	76 s	measured	results/app-core100.log	76.0 s	-
+pause1	503 ms	derived	-	-	67,924 / 135,135 a second = 502.6 ms
