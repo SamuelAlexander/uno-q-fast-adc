@@ -40,7 +40,7 @@ arduino-cli board list
 arduino-cli upload -b arduino:zephyr:unoq -p <port from the list> .
 ```
 
-Then run `arduino-app-cli monitor` in a terminal on the board to see the output.
+Then run `arduino-app-cli monitor` in a terminal on the board to see the output. In a script, keep its input open: with `ssh -n` or `</dev/null` it prints nothing, although the sketch runs.
 
 **App Lab:** make a new app, paste the sketch over its `sketch.ino`, and run it. The readings are in the Serial Monitor tab. On my board the app was built with core 1.0.0, and the sketch runs there too. If core 1.1.0 was on the board before, the first try fails with `block write failed`: run the app again.
 
@@ -73,7 +73,7 @@ On 27 December 2026, on a UNO Q (4 GB) with core 1.1.0 and nothing wired to it. 
 
 **Unplug everything from A0 and A1 before you set `DAC_TEST = true`.** The sketch then drives both pins.
 
-I compiled with `arduino-cli` 1.4.1 and wrote each sketch with the board's own OpenOCD. That leaves the chip's debug clock on, which a normal start doesn't, so I then ran `results/cold-start.sh`: it cuts the power of the microcontroller's core and starts it again with a power-on reset and no debugger. The board itself stayed powered. Every log but `app-core100.log` started this way. I stamped each line with the board's Linux clock:
+I compiled with `arduino-cli` 1.4.1 and wrote each sketch with the board's own OpenOCD. That leaves the chip's debug clock on, which a normal start doesn't, so I then ran `results/cold-start.sh`: it cuts the power of the microcontroller's core and starts it again with a power-on reset and no debugger. The board itself stayed powered. Every log but `app-core100.log` and `power-on.log` started this way. I stamped each line with the board's Linux clock:
 
 ```
 arduino-app-cli monitor | python3 -u -c 'import sys, time
@@ -83,6 +83,7 @@ for line in sys.stdin: print(f"{time.time():.3f}", line.rstrip(), flush=True)'
 - **Rate:** 82,432,510 samples in 610.374 s by the Linux clock, which is 67,526 Hz per pin. The sketch prints 67,568 Hz because it uses the microcontroller's own clock, and that ran 0.06% slow on my board.
 - **Drops:** 0 in that run. The sketch compares the samples it got with the number the converter must have made in the time, and starts counting once more than 8 are missing. The converter's own overrun flag, which it raises for a single lost result, never came up in any run.
 - **Does the clock stop when the CPU sleeps?** The sketch counts time in CPU cycles, and the CPU sleeps in every `delay()`. The counter keeps going: after the same kind of start it matched a hardware timer to the cycle, in `delay()` and in sleep alone (`clock.log`, made with `clock-check/`).
+- **After a real power-off:** I pulled the cable and plugged it back in. The sketch started by itself once Linux was up, and after 12 minutes it still had 0 dropped (`power-on.log`).
 - **Order:** every A0 sample stayed between 4097 and 4110 and every A1 sample between 12343 and 12360, so the pins never swapped.
 - **Does the drop counter work?** I added a 500 ms pause to `loop()` every 5 s. The first pause gave 67,921 dropped samples, as many as arrive in 503 ms, and the pins stayed in order (`stall.log`). Pauses of 80 ms lost nothing, and each pause of 100 ms showed up as dropped (`limit.log`).
 - **A moving signal:** I made the DAC step A0 up and down once per `loop()`, about 450 times a second. The samples showed all 28,109 steps in 62 s and no wrong ones (`moving.log`, made with `moving-signal.diff`).
@@ -94,7 +95,8 @@ for line in sys.stdin: print(f"{time.time():.3f}", line.rstrip(), flush=True)'
 - **You can't send it all to Linux.** Two pins make 270 kB/s, and the link between the two processors runs at 115,200 baud, about 11.5 kB/s. Filter, average or detect events in `process()`, and send the result.
 - **The source must be strong enough.** The converter has 0.5 µs to charge from each pin, and 0.125 µs at `SAMPLE_TIME = 0`. A weak source reads wrong: my open A2 moved from 5455 to 6788 when A1 before it was at 12351. Raise `SAMPLE_TIME` or add an op-amp buffer.
 - **The two pins are not simultaneous.** They are read in turn.
-- **Not tested:** switching the board's power off and on, a real sensor or signal generator, accuracy and noise, runs longer than 10 minutes, a second board, uploading from a computer (IDE or command line), and other libraries that use DMA. On core 1.0.0 I only ran it as an App Lab app, started with `arduino-app-cli`: 0 dropped after 35 s (`app-core100.log`).
+- **After power-on it waits for Linux.** The board starts the sketch only when Linux is up, so the first seconds are not captured.
+- **Not tested:** a real sensor or signal generator, accuracy and noise, runs longer than 13 minutes, a second board, uploading from a computer (IDE or command line), and other libraries that use DMA. On core 1.0.0 I only ran it as an App Lab app, started with `arduino-app-cli`: 0 dropped after 35 s (`app-core100.log`).
 - The sketch writes the ADC1 and GPDMA1 registers directly, so a later core could break it.
 
 ## License

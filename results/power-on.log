@@ -1,0 +1,18 @@
+# USB-C cable pulled and plugged back in, 27 December 2026. Linux clock when the board came up, then the uptime at this log:
+2026-12-27 16:45:08
+ 16:58:10 up 13 min,  2 users,  load average: 1.47, 1.03, 0.56
+# sleep 16 | ssh <board> 'timeout 14 arduino-app-cli monitor', each line stamped with the Linux clock
+1798365491.287 760.0 s: 67567.3 Hz per channel, 0 dropped of 102702720 | A0 5450 (5435 to 5469) | A1 5451 (5434 to 5470)
+1798365492.288 761.0 s: 67567.8 Hz per channel, 0 dropped of 102837920 | A0 5450 (5433 to 5468) | A1 5450 (5433 to 5468)
+1798365493.289 762.0 s: 67567.8 Hz per channel, 0 dropped of 102973120 | A0 5450 (5433 to 5468) | A1 5451 (5434 to 5469)
+1798365494.290 763.0 s: 67566.8 Hz per channel, 0 dropped of 103108318 | A0 5450 (5435 to 5468) | A1 5451 (5433 to 5469)
+1798365495.291 764.0 s: 67567.6 Hz per channel, 0 dropped of 103243504 | A0 5450 (5434 to 5468) | A1 5450 (5433 to 5469)
+1798365496.290 765.0 s: 67567.3 Hz per channel, 0 dropped of 103378392 | A0 5450 (5434 to 5469) | A1 5450 (5434 to 5470)
+1798365497.291 766.0 s: 67568.0 Hz per channel, 0 dropped of 103513606 | A0 5450 (5433 to 5467) | A1 5451 (5432 to 5471)
+1798365498.292 767.0 s: 67567.6 Hz per channel, 0 dropped of 103648792 | A0 5450 (5434 to 5469) | A1 5451 (5432 to 5469)
+1798365499.293 768.0 s: 67567.8 Hz per channel, 0 dropped of 103783992 | A0 5450 (5433 to 5469) | A1 5451 (5433 to 5469)
+1798365500.294 769.0 s: 67567.6 Hz per channel, 0 dropped of 103919178 | A0 5450 (5433 to 5469) | A1 5451 (5434 to 5469)
+1798365501.293 770.0 s: 67567.5 Hz per channel, 0 dropped of 104054080 | A0 5450 (5435 to 5468) | A1 5451 (5433 to 5470)
+1798365502.294 771.0 s: 67567.6 Hz per channel, 0 dropped of 104189266 | A0 5451 (5435 to 5468) | A1 5451 (5432 to 5469)
+1798365503.295 772.0 s: 67567.1 Hz per channel, 0 dropped of 104324478 | A0 5450 (5434 to 5466) | A1 5451 (5432 to 5468)
+1798365504.296 773.0 s: 67567.6 Hz per channel, 0 dropped of 104459664 | A0 5450 (5433 to 5469) | A1 5451 (5433 to 5470)

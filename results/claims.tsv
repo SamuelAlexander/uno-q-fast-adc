@@ -30,3 +30,5 @@ pause80	80 ms	derived	-	-	limit.log: the pauses at 5, 15 and 25 s, 0 more droppe
 pause100	100 ms	derived	-	-	limit.log: the pauses at 10, 20 and 30 s, 13,832 or fewer dropped each
 shot	40 ms	derived	-	-	2,700 samples / 67,526 a second
 analogread	137.5 µs	measured	results/analogread.log	137.5 us a call	-
+power	12 minutes	derived	-	-	last line of power-on.log: 773 s on the sketch clock since the real power-up
+notlonger	13 minutes	derived	-	-	limit of what was tested: 773 s is the longest run (power-on.log)
