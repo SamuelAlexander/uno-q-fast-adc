@@ -7,9 +7,11 @@
 
 // ---- Settings ----
 const int PINS[] = {A0, A1};  // up to six of A0 to A5, scanned in this order
-const int OVERSAMPLE = 3;     // each result averages 2^3 = 8 conversions; 0 = off
+const int OVERSAMPLE = 3;     // 0 to 10: each result averages 2^3 = 8 conversions; 0 = off
 const int SAMPLE_TIME = 3;    // 0 to 7: 5, 6, 12, 20, 36, 68, 391 or 814 ADC clocks
 const bool DAC_TEST = false;  // true: drive A0 to 1/4 and A1 to 3/4 of 3.3 V. NOTHING may be wired to them!
+static_assert(OVERSAMPLE >= 0 && OVERSAMPLE <= 10, "OVERSAMPLE must be 0 to 10");
+static_assert(SAMPLE_TIME >= 0 && SAMPLE_TIME <= 7, "SAMPLE_TIME must be 0 to 7");
 
 const int CHANNELS = sizeof(PINS) / sizeof(PINS[0]);
 const uint32_t RING = 24000;  // samples; divides by 1 to 6 channels, and one DMA block holds at most 65,535 bytes
@@ -97,6 +99,7 @@ void startCapture() {
   dma->CLLR = link;
   dma->CCR = DMA_CCR_EN | (2u << DMA_CCR_PRIO_Pos);
 
+  // The clock is the CPU's cycle counter. On this chip it also counts while the CPU sleeps in delay().
   CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
   lastCycle = DWT->CYCCNT;
@@ -148,9 +151,10 @@ void loop() {
   waiting -= waiting % CHANNELS;
 
   // The clock says how many samples there should be. More than a frame or two missing means
-  // that the DMA went round the ring unseen, because loop() came back too late.
+  // that the DMA went round the ring unseen, because loop() came back too late. More than half a ring
+  // waiting is too late as well: the DMA could overwrite the batch before process() is done with it.
   int64_t missing = (int64_t)(cycles / CYCLES_PER_SAMPLE) - (int64_t)(taken + dropped + waiting);
-  if (missing > 4 * CHANNELS || waiting > RING / 4 * 3) {
+  if (missing > 4 * CHANNELS || waiting > RING / 2) {
     dropped += waiting + (missing > 0 ? missing : 0);
   } else {
     uint32_t first = min(waiting, RING - readPos);  // up to the end of the ring, then from its start

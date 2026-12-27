@@ -2,19 +2,19 @@
 +++ b/uno-q-fast-adc.ino
 @@ -9,7 +9,7 @@
  const int PINS[] = {A0, A1};  // up to six of A0 to A5, scanned in this order
- const int OVERSAMPLE = 3;     // each result averages 2^3 = 8 conversions; 0 = off
+ const int OVERSAMPLE = 3;     // 0 to 10: each result averages 2^3 = 8 conversions; 0 = off
  const int SAMPLE_TIME = 3;    // 0 to 7: 5, 6, 12, 20, 36, 68, 391 or 814 ADC clocks
 -const bool DAC_TEST = false;  // true: drive A0 to 1/4 and A1 to 3/4 of 3.3 V. NOTHING may be wired to them!
 +const bool DAC_TEST = true;  // true: drive A0 to 1/4 and A1 to 3/4 of 3.3 V. NOTHING may be wired to them!
- 
- const int CHANNELS = sizeof(PINS) / sizeof(PINS[0]);
- const uint32_t RING = 24000;  // samples; divides by 1 to 6 channels, and one DMA block holds at most 65,535 bytes
-@@ -29,12 +29,20 @@
- 
+ static_assert(OVERSAMPLE >= 0 && OVERSAMPLE <= 10, "OVERSAMPLE must be 0 to 10");
+ static_assert(SAMPLE_TIME >= 0 && SAMPLE_TIME <= 7, "SAMPLE_TIME must be 0 to 7");
+
+@@ -31,12 +31,20 @@
+
  static uint32_t lowest[CHANNELS], highest[CHANNELS];
  static uint64_t sum[CHANNELS], frameCount;
 +static uint32_t written, seen, wrong;  // steps of a staircase the DAC plays on A0, a step per loop()
- 
+
  // Your code goes here. Samples are 14-bit and interleaved: x[0] is PINS[0], x[1] is PINS[1], and so on.
  void process(const uint16_t *x, uint32_t frames) {
    for (uint32_t f = 0; f < frames; f++) {
@@ -30,7 +30,7 @@
        sum[c] += v;
        if (v < lowest[c]) lowest[c] = v;
        if (v > highest[c]) highest[c] = v;
-@@ -110,6 +118,7 @@
+@@ -113,6 +121,7 @@
    s += String((taken - lastTaken) / CHANNELS / seconds, 1) + " Hz per channel, ";
    s += String((unsigned long)dropped) + " dropped of " + String((double)(taken + dropped), 0);
    if (ADC1->ISR & ADC_ISR_OVR) s += ", CONVERTER OVERRUN, press reset";
@@ -38,7 +38,7 @@
    for (int c = 0; c < CHANNELS; c++) {
      s += " | A" + String(PINS[c] - A0) + " ";
      if (frameCount) s += String((unsigned long)(sum[c] / frameCount)) + " (" + String(lowest[c]) + " to " + String(highest[c]) + ")";
-@@ -165,5 +174,10 @@
+@@ -169,5 +178,10 @@
      report();
      nextReport += CPU_HZ;
    }

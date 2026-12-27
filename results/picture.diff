@@ -1,0 +1,58 @@
+--- a/uno-q-fast-adc.ino
++++ b/uno-q-fast-adc.ino
+@@ -9,7 +9,7 @@
+ const int PINS[] = {A0, A1};  // up to six of A0 to A5, scanned in this order
+ const int OVERSAMPLE = 3;     // 0 to 10: each result averages 2^3 = 8 conversions; 0 = off
+ const int SAMPLE_TIME = 3;    // 0 to 7: 5, 6, 12, 20, 36, 68, 391 or 814 ADC clocks
+-const bool DAC_TEST = false;  // true: drive A0 to 1/4 and A1 to 3/4 of 3.3 V. NOTHING may be wired to them!
++const bool DAC_TEST = true;  // true: drive A0 to 1/4 and A1 to 3/4 of 3.3 V. NOTHING may be wired to them!
+ static_assert(OVERSAMPLE >= 0 && OVERSAMPLE <= 10, "OVERSAMPLE must be 0 to 10");
+ static_assert(SAMPLE_TIME >= 0 && SAMPLE_TIME <= 7, "SAMPLE_TIME must be 0 to 7");
+
+@@ -31,6 +31,9 @@
+
+ static uint32_t lowest[CHANNELS], highest[CHANNELS];
+ static uint64_t sum[CHANNELS], frameCount;
++const uint32_t SHOT = 2700;  // 40 ms of both pins
++static uint16_t shot[SHOT][2];
++static uint32_t shotFrames, shotStart, shotDropped;
+
+ // Your code goes here. Samples are 14-bit and interleaved: x[0] is PINS[0], x[1] is PINS[1], and so on.
+ void process(const uint16_t *x, uint32_t frames) {
+@@ -43,6 +46,15 @@
+     }
+   }
+   frameCount += frames;
++  // Keep 40 ms of samples, from 5.3 s after the start.
++  if (cycles < 53ull * CPU_HZ / 10) return;
++  x -= frames * CHANNELS;
++  if (!shotFrames) shotStart = taken / CHANNELS;
++  while (frames-- && shotFrames < SHOT) {
++    shot[shotFrames][0] = *x++;
++    shot[shotFrames++][1] = *x++;
++  }
++  shotDropped = dropped;
+ }
+
+ void startCapture() {
+@@ -169,5 +181,20 @@
+     report();
+     nextReport += CPU_HZ;
+   }
++  static int level = 4, direction = 1;
++  level += direction;
++  if (level == 14 || level == 2) direction = -direction;
++  *(volatile uint32_t *)0x46021808 = level * 256;  // DAC1 channel 1 data register: pin A0
++  if (shotFrames == SHOT) {
++    Serial.println("samples of " + String(SHOT) + " frames from frame " + String(shotStart) + ", " + String(shotDropped) + " dropped so far");
++    for (uint32_t f = 0; f < SHOT; f += 10) {
++      String s = "frame " + String(f) + ":";
++      for (int i = 0; i < 10; i++) s += " " + String(shot[f + i][0]) + "," + String(shot[f + i][1]);
++      Serial.println(s);
++      delay(20);
++    }
++    Serial.println("end of samples");
++    while (true) delay(1000);
++  }
+   delay(1);
+ }
